@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 1.2.0 - 2026-11-28
+
+- Replaced the fixed settings layout and custom toggle cards with a single resizable SwiftUI window and a native grouped form.
+- Added system Liquid Glass action buttons on macOS 26+, with standard native button styles on macOS 13–15. System controls handle appearance and accessibility preferences.
+- Added localized setting descriptions, operation progress, and a native uninstall confirmation alert.
+- Keep lengthy error details selectable and scrollable so diagnostics do not push the action buttons out of the compact window.
+- Moved process execution off the main actor, drained output before waiting to avoid full-pipe deadlocks, and prevented overlapping maintenance operations.
+- Refresh the Finder extension state when the app becomes active after visiting System Settings.
+- Removed the AppKit window-title bridge; the SwiftUI window owns its title and version.
+- Fixed uninstall error handling: stop if disabling the extension fails, and report support-file cleanup failures instead of ignoring them.
+- Added command-runner regression tests and updated build scripts for the separated UI, application state, and command runner files.
+- Kept macOS 13 as the minimum runtime version and `.dmg` as the installer format; local builds now require macOS SDK 26+.
+- Documented cleanup of duplicate development-app registrations and updated installation guidance to launch the Applications copy after ejecting the installer image.
+
 ## 1.1.6 - 2026-05-24
 
 - Documented and preserved the split between manually tinted Finder menu icons and Finder-tinted toolbar template icons.

@@ -35,8 +35,12 @@ killall cfprefsd
 
 ## Built-In Fix
 
-Since `v1.0.5`, the app provides a supported uninstall flow:
+Updated: 2026-11-28 for `v1.2.0`.
 
-- A `Disable Finder Extension` button in the app.
-- A user-facing `uninstall.command` script in the release zip.
-- README instructions explaining that the Finder extension must be disabled before deleting the app.
+- Use the extension switch to disable Finder integration without removing support files.
+- Use `Uninstall Completely` to open a native confirmation alert. Cancelling the alert performs no cleanup.
+- After confirmation, the app disables the extension, restarts Finder, and removes support files asynchronously. Conflicting controls stay disabled while the operation runs.
+- If disabling the extension fails, cleanup stops and the command error is shown. Cleanup failures are reported as warnings, including protected container metadata that macOS refuses to remove.
+- Long error details can be selected and scrolled in the status area.
+- Move the app to Trash after successful cleanup; the app does not delete itself.
+- The release `.dmg` includes an executable `uninstall.command` as a standalone, best-effort fallback.

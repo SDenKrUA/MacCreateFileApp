@@ -33,7 +33,7 @@ swiftc \
   -framework AppKit \
   -framework FinderSync \
   -framework SwiftUI \
-  "$ROOT_DIR/Sources/MacCreateFileApp/MacCreateFileApp.swift" \
+  "$ROOT_DIR/Sources/MacCreateFileApp/"*.swift \
   -o "$APP_MACOS/MacCreateFileApp"
 
 swiftc \

@@ -15,11 +15,13 @@ Mac Create File is a macOS utility that adds Finder menus for creating new files
 - Copies selected Finder item paths.
 - Opens Terminal in the current Finder folder.
 - Includes English and Ukrainian localizations.
+- Native, resizable settings window with grouped controls and Liquid Glass action buttons on macOS 26 or newer.
+- Extension management and Finder restart commands run in the background with progress and error feedback.
 
 ## Requirements
 
 - macOS 13 or newer.
-- Full Xcode or Command Line Tools with the macOS SDK for local builds.
+- Xcode or Command Line Tools with the macOS 26 SDK or newer for local builds. The app still runs on macOS 13 or newer, using standard native buttons before macOS 26.
 
 ## Install
 
@@ -32,6 +34,8 @@ Mac Create File is a macOS utility that adds Finder menus for creating new files
 7. Restart Finder from the app, or log out and back in.
 8. Right-click inside a Finder folder and choose `Create File`.
 9. Optional: in Finder, open toolbar customization and drag `Mac Create File` into the toolbar.
+
+After copying the app, eject the `.dmg` and launch the installed copy from `Applications`. Additional app copies, including development builds, can register separate Finder extension entries in System Settings.
 
 macOS does not allow third-party apps to silently grant every Finder extension permission. Mac Create File registers and requests the extension, shows the current extension state in the app switch, opens the settings screen when requested, and then waits for the user-approved macOS toggle when the system requires it.
 
@@ -58,6 +62,8 @@ Recommended:
 3. Move `Mac Create File.app` to Trash.
 
 This disables the Finder extension, restarts Finder, and removes support files. The app does not delete itself automatically.
+
+The app asks for confirmation before cleanup. If disabling the extension fails, cleanup stops and reports the error. Protected files that cannot be removed are reported as cleanup warnings.
 
 The release DMG also includes `uninstall.command` as a fallback. Use it if the app was already deleted or cannot be opened:
 
@@ -89,8 +95,11 @@ You can also allow it in `System Settings > Privacy & Security`.
 ## Build Locally
 
 ```sh
+scripts/verify_project.sh
 scripts/build_app.sh
 ```
+
+Run verification before building. It checks plist/string files and Swift syntax, then tests command execution, error reporting, large output, and main actor responsiveness.
 
 The app is created at:
 
@@ -107,13 +116,13 @@ scripts/install_local.sh
 ## Package a Release
 
 ```sh
-VERSION=1.1.6 scripts/package_release.sh
+VERSION=1.2.0 scripts/package_release.sh
 ```
 
 Release artifacts are created in `dist/`:
 
 ```text
-MacCreateFile-1.1.6-mac-<arch>.dmg
+MacCreateFile-1.2.0-mac-<arch>.dmg
 ```
 
 ## Signing

@@ -16,15 +16,20 @@ MacCreateFileApp is a native macOS utility that adds a Finder right-click menu f
 Architecture:
 
 - Main app: `Sources/MacCreateFileApp/MacCreateFileApp.swift`
+- Main-actor state and maintenance operations: `Sources/MacCreateFileApp/AppState.swift`
+- Asynchronous command runner: `Sources/MacCreateFileApp/Shell.swift`
 - Finder Sync extension: `Sources/MacCreateFileFinderExtension/FinderSync.swift`
 - Embedded minimal Office/PDF templates: `Sources/MacCreateFileFinderExtension/MinimalFiles.swift`
 - App strings: `Resources/*.lproj/Localizable.strings`
 - Finder menu strings: `ExtensionResources/*.lproj/Localizable.strings`
 - Build script: `scripts/build_app.sh`
 - Release package script: `scripts/package_release.sh`
+- Command-runner regression tests: `Tests/ShellTests.swift` (run by `scripts/verify_project.sh`)
 
 Current behavior:
 
+- The settings window uses a native grouped SwiftUI form, with Liquid Glass action buttons on macOS 26+ and standard button styles on earlier supported systems. Build with macOS SDK 26+; minimum runtime remains macOS 13.
+- Maintenance commands run away from the main actor. Keep operations sequential, preserve progress/error feedback, and refresh extension status when returning from System Settings.
 - The release package is a `.dmg` containing `Mac Create File.app`, an `Applications` shortcut, and `uninstall.command`.
 - The Finder extension is registered and enabled with `pluginkit`.
 - File creation uses explicit Objective-C selectors per file type.
@@ -68,6 +73,8 @@ PlugInKit status markers:
 
 - `+` means enabled/active.
 - `-` means ignored/disabled.
+
+After running a development copy, check physical duplicates with `pluginkit -m -A -D -v -i com.sdenkrua.MacCreateFileApp.FinderExtension`. macOS can register both `dist/Mac Create File.app` and the installed `/Applications` copy, even at the same version. Unregistering alone is temporary while an extra `.app` remains discoverable. After verifying that an installed copy matches the build, remove generated staging app copies from discovery, unregister their specific paths, and eject the installer image. Preserve the `.dmg` and the installed app. Do not use identifier-wide `-e ignore` to remove a single duplicate because it changes the election for every matching copy.
 
 ## Known Follow-Up Work
 

@@ -2,7 +2,20 @@
 
 ## Current State
 
-Latest implemented release in this checkout: `v1.0.23`.
+Latest implemented release in this checkout: `v1.2.0` (2026-11-28).
+
+### Native settings and Liquid Glass — 2026-11-28
+
+- `Sources/MacCreateFileApp/MacCreateFileApp.swift` contains the single resizable SwiftUI window, grouped settings, system action buttons, progress display, and uninstall confirmation.
+- `Sources/MacCreateFileApp/AppState.swift` owns main-actor UI state, Dock preferences, and sequential extension/maintenance operations.
+- `Sources/MacCreateFileApp/Shell.swift` executes processes away from the main actor and drains stdout/stderr before waiting for termination.
+- Liquid Glass is limited to the action controls using native `.glass` / `.glassProminent` styles inside a `GlassEffectContainer` on macOS 26+. Older systems use `.bordered` / `.borderedProminent`; the deployment target remains macOS 13.
+- Native controls follow system appearance and accessibility settings. Content backgrounds have no custom glass, gradients, or blur overlays.
+- The old `WindowTitleSetter`, `SettingsToggleGroup`, `SettingsToggleRow`, and fixed 620 × 420 content frame were removed.
+- The settings window starts at 620 × 640 points and resizes within 560–760 × 560–800 points, keeping the small utility compact even when zoomed. The grouped form scrolls when space is limited.
+- Extension status refreshes on app activation; no polling timers were added.
+- Uninstall now stops on extension-disable failure and reports cleanup failures. Destructive cleanup must only be tested in a disposable account.
+- Build with macOS SDK 26+; run `scripts/verify_project.sh` before packaging. Command-runner tests cover UTF-8, nonzero exit status, stderr, launch failures, output beyond pipe capacity, and main actor responsiveness.
 
 The app is a clean Swift/macOS implementation, not a fork of another project. It provides a Finder Sync extension with a `Create File` submenu.
 
@@ -28,6 +41,14 @@ Developer file types, always available under `Create File > Developer Types`:
 - `sh`
 
 ## Key Debug History
+
+### Duplicate entries in System Settings — 2026-11-28
+
+After installing 1.2.0, PlugInKit listed two enabled physical instances of the same extension: the development app in `dist/` and the installed app in `/Applications`. System Settings showed two Mac Create File rows. The generated package staging directory also contained another discoverable app copy.
+
+Verified both staging app bundles matched the installed bundle. Unregistered the staging paths in PlugInKit/LaunchServices, moved the generated `.app` copies to Trash for recovery, ejected the mounted installer, and refreshed registration of the installed extension. The release `.dmg` was retained. PlugInKit then reported one enabled instance, and System Settings showed one app with one enabled extension.
+
+For future local UI checks, include duplicate-registration cleanup before delivery when a matching installed copy exists. `pluginkit -r` by itself is insufficient if the generated app remains discoverable; automatic discovery can register it again. Do not disable all copies by identifier to remove a single test instance.
 
 ### Finder extension did not appear
 
